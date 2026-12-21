@@ -1,8 +1,11 @@
 const db = require('../db');
 const PRIORITY = require('../utils/priority');
-const { v4: uuid } = require('uuid');
+const { randomUUID: uuid } = require('node:crypto');
 
-async function createToken({ patient_id, slot_id, source }) {
+async function createToken({ patient_id, slot_id, source } = {}) {
+  if (!patient_id || !slot_id || typeof source !== 'string' || !Object.hasOwn(PRIORITY, source)) {
+    throw new Error('patient_id, slot_id and a valid source are required');
+  }
   const priority = PRIORITY[source];
 
   return db.transaction(async (trx) => {
@@ -43,7 +46,7 @@ async function createToken({ patient_id, slot_id, source }) {
     // slot full → try preemption
     const lowest = activeTokens[0];
 
-    if (priority < lowest.priority) {
+    if (lowest && priority < lowest.priority) {
       await trx('tokens')
         .where({ id: lowest.id })
         .update({ status: 'WAITLISTED' });
