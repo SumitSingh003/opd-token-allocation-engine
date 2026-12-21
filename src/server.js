@@ -1,5 +1,6 @@
 const app = require('./app');
 
-app.listen(3000, () => {
-  console.log('OPD Token Engine running on port 3000');
+const port = Number(process.env.PORT || 3000);
+app.listen(port, () => {
+  console.log(`OPD Token Engine running on port ${port}`);
 });
